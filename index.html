@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Comparador de melodías</title>
-<meta name="description" content="Graba una melodía tipo y comprueba cuánto se le parece otra, en altura y tempo.">
+<meta name="description" content="Graba una melodía tipo y comprueba cuánto se le parece otra, en altura y duraciones.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 16q4-14 8 0t8 0t8 0t4-4' fill='none' stroke='%231f6feb' stroke-width='3'/></svg>">
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -12,7 +12,7 @@
 <main>
   <header>
     <h1>Comparador de melodías</h1>
-    <p>Graba la melodía tipo y después otra. Te digo cuánto se parecen en <strong>altura y tempo</strong>. Cantar más fuerte o más flojo no cambia el resultado.</p>
+    <p>Graba la melodía tipo y después otra. Te digo cuánto se parecen en <strong>altura y duración de las notas</strong>. Ni cantar más fuerte ni ir más despacio cambia el resultado.</p>
   </header>
 
   <p id="aviso" class="aviso" role="alert" hidden></p>
@@ -50,8 +50,8 @@
 
   <details>
     <summary>¿Qué se compara y qué se ignora?</summary>
-    <p><strong>Se compara:</strong> la altura de cada nota, el ritmo (proporción entre notas largas y cortas) y el tempo (la velocidad).</p>
-    <p><strong>Se ignora:</strong> el volumen, el timbre (voz, silbido o instrumento), el silencio antes y después y las pequeñas variaciones naturales al cantar.</p>
+    <p><strong>Se compara:</strong> la altura de cada nota y qué porcentaje de su melodía dura cada una.</p>
+    <p><strong>Se ignora:</strong> el volumen, la velocidad general, el timbre (voz, silbido o instrumento), el silencio antes y después y las pequeñas variaciones naturales al cantar.</p>
     <p>Para que las notas se separen bien, canta o tararea con sílabas marcadas («ta, ta, ta»), una sola voz y sin mucho ruido alrededor.</p>
     <p>El audio, grabado o subido, no sale de tu dispositivo: todo se analiza en el navegador y nada se guarda.</p>
   </details>

@@ -1,6 +1,6 @@
 /* Análisis y comparación de melodías. Sin dependencias; vale en navegador y en Node.
    Una melodía es una sucesión de notas, cada una con su altura y su duración.
-   Solo cuentan altura y tempo: ni el volumen ni el timbre. */
+   Cuentan la altura y el reparto de duraciones: ni el volumen, ni el timbre, ni la velocidad. */
 (function (global) {
   'use strict';
 
@@ -239,7 +239,11 @@
 
     const juntas = mejor.pares.filter(([i, j]) => i !== null && j !== null);
     const unaSola = a.length === 1 && b.length === 1; // una nota suelta no tiene ritmo
-    const factor = unaSola ? 1 : juntas.length ? mediana(juntas.map(([i, j]) => b[j].paso / a[i].paso)) : B.duracion / A.duracion;
+    // Cada duración es un porcentaje de su propia melodía (contando las notas emparejadas),
+    // así que ir más deprisa o más despacio en todo no es un error.
+    const totalA = juntas.reduce((s, [i]) => s + a[i].paso, 0);
+    const totalB = juntas.reduce((s, [, j]) => s + b[j].paso, 0);
+    const factor = juntas.length ? totalB / totalA : B.duracion / A.duracion; // solo informativo
 
     let sumaAltura = 0, sumaRitmo = 0;
     const detalle = mejor.pares.map(([i, j]) => {
@@ -247,16 +251,16 @@
       if (!p || !q) return { p, q, altura: 0, ritmo: null };
       const centesimas = 100 * (q.midi - desfase - p.midi);
       const altura = nota(Math.abs(centesimas), 45 * e, 50);
-      const ritmo = unaSola ? 100 : nota(Math.abs(Math.log2(q.paso / p.paso / factor)), 0.25 * e, 0.5);
+      const parteA = p.paso / totalA, parteB = q.paso / totalB;
+      const ritmo = nota(Math.abs(Math.log2(parteB / parteA)), 0.25 * e, 0.5);
       sumaAltura += altura; sumaRitmo += ritmo;
-      return { p, q, altura, ritmo, centesimas, duracion: q.paso / p.paso / factor };
+      return { p, q, altura, ritmo, centesimas, parteA, parteB };
     });
     const altura = sumaAltura / detalle.length; // notas que faltan o sobran cuentan como 0
     const ritmo = juntas.length ? sumaRitmo / juntas.length : 0;
-    const tempo = unaSola ? 100 : nota(Math.abs(Math.log2(factor)), 0.12 * e, 0.5);
-    const total = altura * Math.pow(ritmo / 100, 0.5) * Math.pow(tempo / 100, 0.3);
+    const total = altura * Math.pow(ritmo / 100, 0.5);
     return {
-      total: Math.round(total), altura: Math.round(altura), ritmo: Math.round(ritmo), tempo: Math.round(tempo),
+      total: Math.round(total), altura: Math.round(altura), ritmo: Math.round(ritmo),
       factor, desfase, unaSola, detalle, diferenciaNivel: B.nivel - A.nivel
     };
   }

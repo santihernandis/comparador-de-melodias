@@ -35,7 +35,7 @@ const cumple = [[60, .75], [60, .25], [62, 1], [60, 1], [65, 1], [64, 2]];
 const cmp = (a, b, o) => comparar(analizar(a, SR), analizar(b, SR), o);
 const tipo = cantar(cumple);
 const con = (i, midi, pulsos) => cumple.map((n, j) => j === i ? [midi ?? n[0], pulsos ?? n[1]] : n);
-const dice = r => JSON.stringify({ t: r.total, a: r.altura, r: r.ritmo, te: r.tempo });
+const dice = r => JSON.stringify({ t: r.total, a: r.altura, r: r.ritmo });
 
 test('separa las notas', () => {
   const n = analizar(tipo, SR).notas;
@@ -58,9 +58,11 @@ test('falta una nota', () => {
   const r = cmp(tipo, cantar(cumple.slice(0, 5)));
   assert.ok(r.total >= 70 && r.total < 92, dice(r));
 });
-test('más lenta: baja el tempo, no la altura', () => {
-  const r = cmp(tipo, cantar(cumple, { pulso: 0.55 }));
-  assert.ok(r.altura === 100 && r.ritmo >= 95 && r.tempo < 85 && r.total < 97, dice(r));
+test('todo más lento o más rápido con las mismas proporciones: 100 %', () => {
+  for (const pulso of [0.55, 0.8, 0.32]) {
+    const r = cmp(tipo, cantar(cumple, { pulso }), { exigencia: 'estricta' });
+    assert.strictEqual(r.total, 100, pulso + ' ' + dice(r));
+  }
 });
 test('ritmo cambiado', () => {
   const r = cmp(tipo, cantar(con(2, null, 2.5)));

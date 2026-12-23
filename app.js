@@ -271,10 +271,8 @@
       ['Altura', r.altura, Math.abs(semitonos) >= 0.5
         ? 'Cantada ' + Math.abs(semitonos).toLocaleString('es') + ' semitonos más ' + (semitonos > 0 ? 'aguda' : 'grave') + '; no se penaliza.'
         : 'Si cada nota es la que toca. Las que faltan o sobran cuentan como fallo.'],
-      ['Ritmo', r.ritmo, r.unaSola ? 'Con una sola nota no hay ritmo que comparar.' : 'Si las notas largas y cortas guardan la misma proporción.'],
-      ['Tempo', r.tempo, r.unaSola ? 'Con una sola nota no hay tempo que comparar.'
-        : Math.abs(rapidez) < 5 ? 'Prácticamente la misma velocidad.'
-        : 'Un ' + Math.abs(rapidez) + ' % más ' + (rapidez > 0 ? 'rápida' : 'lenta') + ' que la melodía tipo.']
+      ['Duraciones', r.ritmo, r.unaSola ? 'Con una sola nota no hay duraciones que repartir.'
+        : 'Qué porcentaje de su melodía ocupa cada nota.']
     ];
     const lista = $('#partes');
     lista.textContent = '';
@@ -290,7 +288,8 @@
 
     const d = Math.round(r.diferenciaNivel);
     $('#nivel').textContent = (Math.abs(d) < 1 ? '' : 'La segunda suena ' + Math.abs(d) + ' dB más ' + (d > 0 ? 'fuerte' : 'floja') + '. ') +
-      'El volumen no cuenta en la nota.';
+      'El volumen no cuenta en la nota.' +
+      (r.unaSola || Math.abs(rapidez) < 5 ? '' : ' Va un ' + Math.abs(rapidez) + ' % más ' + (rapidez > 0 ? 'rápida' : 'lenta') + ', y eso tampoco cuenta.');
 
     dibujarPartitura($('#g-notas'), a, b, r);
     const cuerpo = $('#tabla tbody');
@@ -300,7 +299,8 @@
         x.p ? Melodias.nombreNota(x.p.midi) : '—',
         x.q ? Melodias.nombreNota(x.q.midi) : '—',
         !x.p ? 'sobra' : !x.q ? 'falta' : x.altura >= 90 ? '✓' : Math.round(Math.abs(x.centesimas)) / 100 + (x.centesimas > 0 ? ' semit. alta' : ' semit. baja'),
-        !x.p || !x.q ? '' : x.ritmo >= 90 ? '✓' : x.duracion > 1 ? 'larga' : 'corta'];
+        !x.p || !x.q ? '' : Math.round(x.parteA * 100) + ' % → ' + Math.round(x.parteB * 100) + ' %' +
+          (x.ritmo >= 90 ? ' ✓' : x.parteB > x.parteA ? ' larga' : ' corta')];
       const tr = document.createElement('tr');
       for (const c of celdas) {
         const td = document.createElement('td');
