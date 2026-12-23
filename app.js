@@ -276,7 +276,7 @@
       const celdas = [i + 1,
         x.p ? Melodias.nombreNota(x.p.midi) : '—',
         x.q ? Melodias.nombreNota(x.q.midi) : '—',
-        !x.p ? 'sobra' : !x.q ? 'falta' : x.altura >= 90 ? '✓' : Math.round(Math.abs(x.centesimas)) / 100 + (x.centesimas > 0 ? ' st alta' : ' st baja'),
+        !x.p ? 'sobra' : !x.q ? 'falta' : x.altura >= 90 ? '✓' : Math.round(Math.abs(x.centesimas)) / 100 + (x.centesimas > 0 ? ' semit. alta' : ' semit. baja'),
         !x.p || !x.q ? '' : x.ritmo >= 90 ? '✓' : x.duracion > 1 ? 'larga' : 'corta'];
       const tr = document.createElement('tr');
       for (const c of celdas) {
