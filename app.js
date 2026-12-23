@@ -40,6 +40,13 @@
       const nodo = $('#t-boton').content.cloneNode(true);
       nodo.querySelector('span').textContent = n === 0 ? 'Introducir melodía tipo' : 'Introducir melodía a comparar';
       prepararBoton(nodo.querySelector('button'), n);
+      nodo.querySelector('input').onchange = e => {
+        const archivo = e.target.files[0];
+        if (!archivo || grabacion) return;
+        avisar('');
+        audio();
+        procesar(n, archivo);
+      };
       hueco.append(nodo);
       return;
     }
@@ -57,7 +64,8 @@
     hueco.querySelector('.pie span').textContent = reloj(Math.max(1, o.analisis.duracion)) + ' · ' +
       (notas.length === 1 ? '1 nota: ' : notas.length + ' notas: ') +
       notas.slice(0, 12).map(x => Melodias.nombreNota(x.midi)).join(' ') + (notas.length > 12 ? ' …' : '') +
-      (o.saturada ? ' · ⚠ saturada: aléjate del micro' : '');
+      (o.saturada ? ' · ⚠ saturada: aléjate del micro' : '') +
+      (o.recortada ? ' · solo se usa el primer minuto' : '');
     dibujarMensaje(hueco.querySelector('canvas'), o.buffer.getChannelData(0), color(n ? '--b' : '--a'));
   }
 
@@ -206,24 +214,39 @@
     if (!g.grabador) return soltarMicro(g);
     g.grabador.onstop = async () => {
       soltarMicro(g);
-      if (!enviar) return;
-      const hueco = secciones[g.n].querySelector('.hueco');
-      hueco.innerHTML = '<p class="nota">Analizando…</p>';
-      try {
-        const blob = new Blob(g.trozos, { type: g.grabador.mimeType });
-        const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
-        await new Promise(r => setTimeout(r, 30));
-        const datos = buffer.getChannelData(0);
-        let recortadas = 0;
-        for (const v of datos) if (Math.abs(v) > 0.985) recortadas++;
-        ondas[g.n] = { buffer, analisis: Melodias.analizar(datos, buffer.sampleRate), saturada: recortadas > datos.length * 0.001 };
-      } catch (e) {
-        avisar(e.name === 'EncodingError' ? 'No se ha podido leer la grabación. Vuelve a intentarlo.' : e.message);
-      }
-      pintarSeccion(g.n);
-      mostrarResultado();
+      if (enviar) procesar(g.n, new Blob(g.trozos, { type: g.grabador.mimeType }));
     };
     g.grabador.stop();
+  }
+
+  // Vale para lo grabado y para lo subido.
+  async function procesar(n, blob) {
+    parar();
+    const hueco = secciones[n].querySelector('.hueco');
+    hueco.innerHTML = '<p class="nota">Analizando…</p>';
+    try {
+      let buffer;
+      try {
+        buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+      } catch (e) {
+        throw new Error('Este navegador no sabe leer ese audio. Prueba con un MP3, M4A o WAV.');
+      }
+      const tope = 60 * buffer.sampleRate, recortada = buffer.length > tope;
+      if (recortada) {
+        const corto = ctx.createBuffer(1, tope, buffer.sampleRate);
+        corto.getChannelData(0).set(buffer.getChannelData(0).subarray(0, tope));
+        buffer = corto;
+      }
+      await new Promise(r => setTimeout(r, 30));
+      const datos = buffer.getChannelData(0);
+      let recortadas = 0;
+      for (const v of datos) if (Math.abs(v) > 0.985) recortadas++;
+      ondas[n] = { buffer, recortada, analisis: Melodias.analizar(datos, buffer.sampleRate), saturada: recortadas > datos.length * 0.001 };
+    } catch (e) {
+      avisar(e.message);
+    }
+    pintarSeccion(n);
+    mostrarResultado();
   }
 
   $('#enviar').onclick = () => terminar(true);
