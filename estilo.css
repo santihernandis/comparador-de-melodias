@@ -1,0 +1,66 @@
+:root {
+  --fondo: #f3f1ec; --tarjeta: #fff; --texto: #1c1d1f; --suave: #66696f; --linea: #e2dfd8;
+  --a: #1f6feb; --b: #d9730d; --boton: #00806a;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fondo: #101315; --tarjeta: #1b2023; --texto: #eceef0; --suave: #9aa1a8; --linea: #2d3438; --a: #58a6ff; --b: #f0963c; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 24px 16px 120px; }
+h1 { margin: 0 0 4px; font-size: 1.7rem; }
+header p { margin: 0 0 20px; color: var(--suave); }
+header strong { color: var(--texto); }
+section, details { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+h2 { margin: 0 0 12px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.punto { width: 12px; height: 12px; border-radius: 50%; }
+.punto.a { background: var(--a); } .punto.b { background: var(--b); }
+button, select { font: inherit; color: inherit; cursor: pointer; }
+.grabador { text-align: center; }
+.grabar { display: inline-flex; align-items: center; gap: 10px; border: 0; border-radius: 999px; padding: 16px 28px;
+  background: var(--boton); color: #fff; font-weight: 600; font-size: 1.1rem;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.grabar svg { width: 24px; height: 24px; fill: currentColor; }
+.nota { color: var(--suave); font-size: .85rem; margin: 8px 0 0; }
+.mensaje { display: flex; align-items: center; gap: 10px; }
+.mensaje .play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--linea); background: transparent; }
+.mensaje canvas { flex: 1; min-width: 0; height: 44px; }
+.pie { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: .9rem; color: var(--suave); }
+.pie button { border: 0; background: none; color: var(--a); padding: 0; }
+.aviso { background: #b3261e; color: #fff; border-radius: 12px; padding: 12px 14px; }
+
+#barra { position: fixed; left: 0; right: 0; bottom: 0; background: var(--tarjeta); border-top: 1px solid var(--linea);
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
+#barra .fila { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 48px; }
+#barra button { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; background: transparent; font-size: 1.3rem; }
+#enviar { background: var(--boton) !important; color: #fff; }
+#vivo { flex: 1; min-width: 0; height: 36px; }
+#pista { color: var(--suave); font-size: .85rem; white-space: nowrap; }
+#tiempo { font-variant-numeric: tabular-nums; }
+.rojo { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; animation: parpadeo 1s infinite alternate; }
+@keyframes parpadeo { to { opacity: .2; } }
+#candado { position: absolute; right: 18px; bottom: 100%; margin-bottom: 8px; text-align: center; background: var(--tarjeta);
+  border: 1px solid var(--linea); border-radius: 24px; padding: 10px 8px; line-height: 1.3; }
+#barra.fija #candado, #barra.fija #pista { display: none; }
+#barra:not(.fija) #borrar { visibility: hidden; }
+
+.total { text-align: center; font-size: 4.5rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.total small { font-size: 2rem; }
+#veredicto { text-align: center; font-size: 1.15rem; margin: 6px 0 12px; }
+.exigencia { display: flex; justify-content: center; gap: 8px; align-items: center; font-size: .9rem; color: var(--suave); }
+select { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 8px; padding: 4px 8px; }
+#partes { list-style: none; padding: 0; }
+#partes li { margin: 12px 0; }
+#partes .cab { display: flex; justify-content: space-between; font-weight: 600; }
+#partes .pista { height: 8px; border-radius: 4px; background: var(--linea); overflow: hidden; }
+#partes .pista i { display: block; height: 100%; background: var(--boton); }
+#partes small { color: var(--suave); }
+figure { margin: 18px 0 0; }
+figcaption { display: flex; align-items: center; font-size: .9rem; color: var(--suave); margin-bottom: 8px; gap: 4px; }
+figure canvas { display: block; width: 100%; height: 220px; }
+summary { cursor: pointer; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .9rem; }
+th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--linea); }
+th { color: var(--suave); font-weight: 500; }
